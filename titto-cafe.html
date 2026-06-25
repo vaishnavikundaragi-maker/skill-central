@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Titto Cafe</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --espresso: #1C0F05;
+    --roast:    #3B1F0A;
+    --caramel:  #C8843A;
+    --cream:    #F9F2E7;
+    --foam:     #FDF8F0;
+    --text:     #2A1A0E;
+    --muted:    #7A6454;
+  }
+  html { scroll-behavior: smooth; }
+  body { background: var(--espresso); color: var(--cream); font-family: 'DM Sans', sans-serif; overflow-x: hidden; }
+
+  /* CURSOR */
+  .cursor { width:10px;height:10px;background:var(--caramel);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:99999;mix-blend-mode:screen; }
+  .cursor-ring { width:36px;height:36px;border:1.5px solid var(--caramel);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:99998;transition:transform .35s cubic-bezier(.23,1,.32,1),width .3s,height .3s;opacity:.6; }
+
+  /* NAV */
+  nav { position:fixed;top:0;width:100%;z-index:500;padding:1.4rem 4rem;display:flex;align-items:center;justify-content:space-between;backdrop-filter:blur(12px);background:rgba(28,15,5,.55);border-bottom:1px solid rgba(200,132,58,.15);transition:padding .4s; }
+  nav.scrolled { padding:.9rem 4rem; }
+  .logo { font-family:'Playfair Display',serif;font-size:1.6rem;letter-spacing:.04em;color:var(--caramel);text-decoration:none; }
+  .logo span { font-style:italic;color:var(--cream); }
+  .nav-links { display:flex;gap:2.4rem;list-style:none; }
+  .nav-links a { color:var(--cream);text-decoration:none;font-size:.85rem;letter-spacing:.1em;text-transform:uppercase;opacity:.75;transition:opacity .25s,color .25s; }
+  .nav-links a:hover { opacity:1;color:var(--caramel); }
+  .nav-cta { background:var(--caramel);color:var(--espresso)!important;padding:.55rem 1.4rem;border-radius:2rem;font-weight:500;opacity:1!important; }
+  .nav-cta:hover { background:#e09540!important; }
+
+  /* HERO */
+  #hero { min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;padding:0 2rem;text-align:center; }
+  .hero-bg { position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 50% 50%,#3B1F0A 0%,#1C0F05 70%); }
+  .ring { position:absolute;border-radius:50%;border:1.5px solid rgba(200,132,58,.18);animation:expandRing 8s linear infinite;pointer-events:none; }
+  .ring:nth-child(1){width:200px;height:200px;top:20%;left:10%;animation-delay:0s}
+  .ring:nth-child(2){width:350px;height:350px;top:60%;left:70%;animation-delay:2.5s}
+  .ring:nth-child(3){width:180px;height:180px;top:75%;left:20%;animation-delay:5s}
+  @keyframes expandRing{0%{transform:scale(.5);opacity:0}30%{opacity:1}100%{transform:scale(2.5);opacity:0}}
+  .steam-wrap{position:absolute;bottom:48%;left:50%;transform:translateX(-50%)}
+  .steam{position:absolute;width:3px;border-radius:3px;background:linear-gradient(to top,transparent,rgba(249,242,231,.25));animation:rise 3.5s ease-in infinite}
+  .steam:nth-child(1){height:55px;left:-16px;animation-delay:0s}
+  .steam:nth-child(2){height:70px;left:0;animation-delay:.6s}
+  .steam:nth-child(3){height:45px;left:16px;animation-delay:1.2s}
+  @keyframes rise{0%{transform:translateY(0) scaleX(1);opacity:0}20%{opacity:1}100%{transform:translateY(-80px) scaleX(2);opacity:0}}
+  .cup-icon{font-size:4rem;margin-bottom:1.5rem;display:block;animation:floatCup 4s ease-in-out infinite}
+  @keyframes floatCup{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  .hero-content{position:relative;z-index:2}
+  .hero-eyebrow{display:inline-block;font-size:.75rem;letter-spacing:.22em;text-transform:uppercase;color:var(--caramel);opacity:.85;margin-bottom:1.2rem;animation:fadeUp .8s .3s both}
+  .hero-title{font-family:'Playfair Display',serif;font-size:clamp(3.5rem,9vw,8rem);line-height:1.03;animation:fadeUp .8s .5s both}
+  .hero-title em{font-style:italic;color:var(--caramel)}
+  .hero-sub{margin-top:1.5rem;font-size:1.05rem;opacity:.65;max-width:440px;margin-inline:auto;line-height:1.7;animation:fadeUp .8s .7s both}
+  .hero-actions{margin-top:2.5rem;display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;animation:fadeUp .8s .9s both}
+  .btn{padding:.8rem 2.2rem;border-radius:2rem;font-family:'DM Sans',sans-serif;font-size:.9rem;letter-spacing:.04em;cursor:pointer;border:none;transition:transform .2s,box-shadow .2s,background .2s;text-decoration:none;display:inline-block}
+  .btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(200,132,58,.3)}
+  .btn-primary{background:var(--caramel);color:var(--espresso);font-weight:600}
+  .btn-ghost{background:transparent;color:var(--cream);border:1.5px solid rgba(249,242,231,.35)}
+  .btn-ghost:hover{border-color:var(--caramel);color:var(--caramel)}
+  .scroll-hint{position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.5rem;font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;opacity:.45;animation:fadeIn2 1.2s 1.4s both}
+  .scroll-line{width:1px;height:50px;background:var(--caramel);animation:scrollPulse 2s ease-in-out infinite}
+  @keyframes scrollPulse{0%,100%{transform:scaleY(1);opacity:.4}50%{transform:scaleY(.4);opacity:1}}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+  @keyframes fadeIn2{from{opacity:0}to{opacity:.45}}
+
+  /* MARQUEE */
+  .marquee-strip{background:var(--caramel);overflow:hidden;padding:.9rem 0;display:flex}
+  .marquee-track{display:flex;gap:3rem;white-space:nowrap;animation:marquee 22s linear infinite}
+  .marquee-track span{font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;color:var(--espresso);font-weight:600}
+  .marquee-track span.dot{color:var(--roast);opacity:.5}
+  @keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+  /* ABOUT */
+  #about{padding:7rem 4rem;display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:center}
+  .about-visual{position:relative;aspect-ratio:4/5;border-radius:1.5rem;overflow:hidden;background:var(--roast)}
+  .art-bg{width:100%;height:100%;background:linear-gradient(160deg,#3B1F0A 0%,#1C0F05 100%);display:flex;align-items:center;justify-content:center;font-size:8rem}
+  .about-blob{position:absolute;width:160px;height:160px;background:var(--caramel);border-radius:50%;opacity:.12;top:-40px;left:-40px;animation:blobPulse 5s ease-in-out infinite}
+  .about-blob.b2{width:120px;height:120px;bottom:-30px;right:-20px;animation-delay:2.5s;opacity:.08}
+  @keyframes blobPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+  .about-badge{position:absolute;bottom:1.5rem;right:1.5rem;background:var(--caramel);color:var(--espresso);border-radius:50%;width:100px;height:100px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;animation:spinBadge 18s linear infinite}
+  .about-badge small{font-family:'DM Sans',sans-serif;font-size:.55rem;letter-spacing:.1em;text-transform:uppercase}
+  @keyframes spinBadge{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+  .about-text p{color:var(--cream);opacity:.7;line-height:1.85;margin-top:1.4rem;font-size:.97rem}
+  .section-label{font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--caramel);margin-bottom:1rem;display:block}
+  .section-title{font-family:'Playfair Display',serif;font-size:clamp(2rem,4vw,3.2rem);line-height:1.15}
+  .about-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:3rem;padding-top:2rem;border-top:1px solid rgba(200,132,58,.2)}
+  .stat-val{font-family:'Playfair Display',serif;font-size:2.2rem;color:var(--caramel)}
+  .stat-lbl{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;opacity:.55;margin-top:.25rem}
+
+  /* ATMOSPHERE */
+  #atmosphere{padding:7rem 4rem;position:relative;overflow:hidden;text-align:center}
+  .atm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:3.5rem}
+  .atm-cell{aspect-ratio:1;border-radius:1rem;overflow:hidden;background:var(--roast);display:flex;align-items:center;justify-content:center;font-size:4.5rem;position:relative;transition:transform .4s}
+  .atm-cell:hover{transform:scale(1.04)}
+  .atm-cell:nth-child(2){grid-row:span 2;aspect-ratio:unset}
+  .atm-cell-label{position:absolute;bottom:0;left:0;right:0;padding:1rem;background:linear-gradient(to top,rgba(28,15,5,.85),transparent);font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--cream);opacity:.8}
+
+  /* REVIEWS */
+  #reviews{padding:7rem 4rem;background:var(--roast)}
+  .reviews-track-wrap{overflow:hidden;margin-top:3rem}
+  .reviews-track{display:flex;gap:2rem;animation:scrollReviews 28s linear infinite;width:max-content}
+  .reviews-track:hover{animation-play-state:paused}
+  @keyframes scrollReviews{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  .review-card{background:rgba(255,255,255,.05);border:1px solid rgba(200,132,58,.18);border-radius:1.2rem;padding:2rem 2.2rem;width:320px;flex-shrink:0}
+  .stars{color:var(--caramel);font-size:1rem;letter-spacing:.1em;margin-bottom:1rem}
+  .review-text{font-size:.9rem;line-height:1.75;opacity:.75}
+  .reviewer{margin-top:1.5rem;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;opacity:.5}
+
+  /* VISIT SECTION */
+  #visit{padding:7rem 4rem;display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:start}
+  .hours-table{margin-top:2rem}
+  .hours-row{display:flex;justify-content:space-between;align-items:center;padding:1rem 0;border-bottom:1px solid rgba(200,132,58,.12);font-size:.9rem}
+  .hours-row:last-child{border-bottom:none}
+  .hours-day{opacity:.55}
+  .hours-time{color:var(--caramel);font-weight:500}
+  .visit-right{padding-top:3.8rem}
+  .contact-item{display:flex;align-items:flex-start;gap:1rem;margin-bottom:2rem}
+  .contact-icon{width:42px;height:42px;border-radius:50%;background:rgba(200,132,58,.12);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+  .contact-label{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;opacity:.5;margin-bottom:.25rem}
+  .contact-val{font-size:.95rem;opacity:.85}
+
+  /* FOOTER */
+  footer{background:#0e0804;padding:3.5rem 4rem 2rem;display:flex;flex-wrap:wrap;gap:2rem;justify-content:space-between;align-items:center;border-top:1px solid rgba(200,132,58,.12)}
+  .footer-logo{font-family:'Playfair Display',serif;font-size:1.4rem;color:var(--caramel)}
+  .footer-logo span{font-style:italic;color:var(--cream)}
+  .footer-copy{font-size:.78rem;opacity:.35}
+  .social-links{display:flex;gap:1rem}
+  .social-links a{width:36px;height:36px;border-radius:50%;border:1px solid rgba(200,132,58,.3);display:flex;align-items:center;justify-content:center;color:var(--cream);text-decoration:none;font-size:.9rem;transition:border-color .25s,background .25s}
+  .social-links a:hover{border-color:var(--caramel);background:rgba(200,132,58,.12)}
+
+  /* REVEAL */
+  .reveal{opacity:0;transform:translateY(30px);transition:opacity .6s ease,transform .6s ease}
+  .reveal.visible{opacity:1;transform:none}
+
+  /* ═══════════════════════════════════════════
+     FULL-SCREEN MENU OVERLAY
+  ═══════════════════════════════════════════ */
+  #menuOverlay {
+    position: fixed; inset: 0; z-index: 800;
+    background: var(--espresso);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+    /* closed state */
+    clip-path: circle(0% at 50% 48%);
+    transition: clip-path .7s cubic-bezier(.77,0,.18,1);
+    pointer-events: none;
+  }
+  #menuOverlay.open {
+    clip-path: circle(150% at 50% 48%);
+    pointer-events: all;
+  }
+  .overlay-nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.6rem 4rem;
+    border-bottom: 1px solid rgba(200,132,58,.15);
+    flex-shrink: 0;
+  }
+  .overlay-logo { font-family:'Playfair Display',serif; font-size:1.5rem; color:var(--caramel); }
+  .overlay-logo span { font-style:italic; color:var(--cream); }
+  .close-btn {
+    width: 46px; height: 46px; border-radius: 50%;
+    background: rgba(200,132,58,.12); border: 1px solid rgba(200,132,58,.3);
+    color: var(--cream); font-size: 1.4rem; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background .25s, transform .3s;
+  }
+  .close-btn:hover { background: var(--caramel); color: var(--espresso); transform: rotate(90deg); }
+
+  .overlay-body {
+    display: flex; flex: 1; overflow: hidden;
+  }
+
+  /* category sidebar */
+  .cat-sidebar {
+    width: 220px; flex-shrink: 0;
+    padding: 2.5rem 2rem;
+    border-right: 1px solid rgba(200,132,58,.1);
+    display: flex; flex-direction: column; gap: .5rem;
+    overflow-y: auto;
+  }
+  .cat-btn {
+    display: flex; align-items: center; gap: .9rem;
+    padding: .85rem 1.1rem; border-radius: .8rem;
+    background: transparent; border: none; color: var(--cream);
+    font-family: 'DM Sans', sans-serif; font-size: .9rem;
+    cursor: pointer; text-align: left;
+    transition: background .2s, color .2s;
+    opacity: .6;
+  }
+  .cat-btn .cat-icon { font-size: 1.4rem; }
+  .cat-btn:hover { background: rgba(200,132,58,.1); opacity: 1; }
+  .cat-btn.active { background: var(--caramel); color: var(--espresso); opacity: 1; font-weight: 600; }
+
+  /* items panel */
+  .items-panel {
+    flex: 1; padding: 2.5rem 3rem; overflow-y: auto;
+  }
+  .items-panel::-webkit-scrollbar { width: 4px; }
+  .items-panel::-webkit-scrollbar-thumb { background: rgba(200,132,58,.3); border-radius: 2px; }
+
+  .cat-heading {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem; margin-bottom: 2rem;
+    color: var(--cream);
+    animation: fadeUp .4s both;
+  }
+  .items-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1.2rem;
+  }
+  .item-card {
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(200,132,58,.12);
+    border-radius: 1.1rem; overflow: hidden;
+    transition: transform .3s, border-color .3s, box-shadow .3s;
+    opacity: 0; transform: translateY(16px);
+    animation: cardIn .4s forwards;
+  }
+  .item-card:hover { transform: translateY(-4px); border-color: rgba(200,132,58,.4); box-shadow: 0 8px 28px rgba(0,0,0,.3); }
+  @keyframes cardIn { to { opacity:1; transform:none; } }
+  .item-emoji { font-size: 3rem; height: 110px; display:flex; align-items:center; justify-content:center; background: rgba(59,31,10,.5); }
+  .item-info { padding: 1rem 1.1rem 1.2rem; }
+  .item-name { font-family:'Playfair Display',serif; font-size: 1rem; }
+  .item-desc { font-size: .78rem; opacity: .55; line-height: 1.5; margin-top: .3rem; }
+  .item-footer { display:flex; align-items:center; justify-content:space-between; margin-top: .9rem; }
+  .item-price { color: var(--caramel); font-weight: 600; font-size: .95rem; }
+  .add-btn {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--caramel); color: var(--espresso);
+    border: none; font-size: 1.1rem; cursor: pointer;
+    display:flex; align-items:center; justify-content:center;
+    transition: transform .2s, background .2s;
+  }
+  .add-btn:hover { transform: scale(1.2); background: #e09540; }
+
+  /* ═══════════════════════════════════════════
+     FIND US MODAL
+  ═══════════════════════════════════════════ */
+  #findUsModal {
+    position: fixed; inset: 0; z-index: 800;
+    display: flex; align-items: center; justify-content: center;
+    padding: 2rem;
+    opacity: 0; pointer-events: none;
+    transition: opacity .4s;
+  }
+  #findUsModal.open { opacity: 1; pointer-events: all; }
+  .modal-backdrop {
+    position: absolute; inset: 0;
+    background: rgba(10,5,2,.85); backdrop-filter: blur(8px);
+  }
+  .modal-box {
+    position: relative; z-index: 1;
+    background: var(--roast);
+    border: 1px solid rgba(200,132,58,.25);
+    border-radius: 1.6rem;
+    max-width: 720px; width: 100%;
+    overflow: hidden;
+    transform: translateY(40px) scale(.96);
+    transition: transform .45s cubic-bezier(.23,1,.32,1);
+  }
+  #findUsModal.open .modal-box { transform: none; }
+
+  .modal-header {
+    background: linear-gradient(135deg, #3B1F0A, #1C0F05);
+    padding: 2rem 2.5rem 1.5rem;
+    display: flex; align-items: flex-start; justify-content: space-between;
+    border-bottom: 1px solid rgba(200,132,58,.15);
+  }
+  .modal-title { font-family:'Playfair Display',serif; font-size:1.8rem; }
+  .modal-subtitle { font-size:.8rem; letter-spacing:.12em; text-transform:uppercase; color:var(--caramel); margin-top:.3rem; opacity:.8; }
+
+  .modal-body { padding: 2rem 2.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+
+  /* map placeholder */
+  .map-box {
+    grid-column: 1 / -1;
+    height: 180px; border-radius: 1rem; overflow:hidden;
+    background: linear-gradient(135deg,#2a1204,#1c0f05);
+    display:flex; align-items:center; justify-content:center;
+    position:relative; border:1px solid rgba(200,132,58,.15);
+    font-size:3.5rem;
+  }
+  .map-pin-anim {
+    position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+    display:flex; flex-direction:column; align-items:center;
+  }
+  .map-pin-anim span { font-size:2.5rem; animation:pinBounce 1.2s ease-in-out infinite; }
+  @keyframes pinBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+  .map-ripple {
+    width:60px;height:60px;border-radius:50%;
+    border:2px solid var(--caramel);opacity:.4;
+    animation:ripple 2s ease-out infinite;
+    position:absolute;
+  }
+  .map-ripple:nth-child(2){animation-delay:.6s;opacity:.2}
+  .map-ripple:nth-child(3){animation-delay:1.2s;opacity:.1}
+  @keyframes ripple{0%{transform:scale(.5);opacity:.4}100%{transform:scale(2.5);opacity:0}}
+  .map-label{position:absolute;bottom:1rem;background:rgba(200,132,58,.9);color:var(--espresso);padding:.4rem 1rem;border-radius:2rem;font-size:.78rem;font-weight:600}
+
+  .find-detail { display:flex; flex-direction:column; gap:1.4rem; }
+  .find-item { display:flex; gap:1rem; align-items:flex-start; }
+  .find-icon { width:40px;height:40px;border-radius:50%;background:rgba(200,132,58,.12);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0; }
+  .find-lbl { font-size:.65rem;letter-spacing:.14em;text-transform:uppercase;opacity:.5;margin-bottom:.2rem; }
+  .find-val { font-size:.88rem;opacity:.85;line-height:1.5; }
+
+  .hours-mini { display:flex; flex-direction:column; gap:.6rem; }
+  .h-row { display:flex; justify-content:space-between; font-size:.83rem; padding:.45rem 0; border-bottom:1px solid rgba(200,132,58,.08); }
+  .h-row:last-child{border-bottom:none}
+  .h-day{opacity:.55}
+  .h-time{color:var(--caramel);font-weight:500}
+
+  .modal-footer { padding:1.5rem 2.5rem; border-top:1px solid rgba(200,132,58,.1); display:flex; gap:1rem; justify-content:flex-end; }
+
+  @media(max-width:768px){
+    nav{padding:1rem 1.5rem}
+    nav.scrolled{padding:.8rem 1.5rem}
+    .nav-links{display:none}
+    #about{padding:5rem 1.5rem;grid-template-columns:1fr;gap:3rem}
+    #atmosphere{padding:5rem 1.5rem}
+    #reviews{padding:5rem 1.5rem}
+    #visit{padding:5rem 1.5rem;grid-template-columns:1fr;gap:3rem}
+    footer{padding:2rem 1.5rem;flex-direction:column;text-align:center}
+    .overlay-nav{padding:1rem 1.5rem}
+    .cat-sidebar{width:160px;padding:1.5rem 1rem}
+    .items-panel{padding:1.5rem}
+    .modal-body{grid-template-columns:1fr}
+    .modal-header,.modal-body,.modal-footer{padding:1.5rem}
+    .atm-grid{grid-template-columns:1fr 1fr}
+    .atm-cell:nth-child(2){grid-row:auto;aspect-ratio:1}
+  }
+
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cur"></div>
+<div class="cursor-ring" id="curRing"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a class="logo" href="#">Titto <span>Cafe</span></a>
+  <ul class="nav-links">
+    <li><a href="#about">Our Story</a></li>
+    <li><a href="#atmosphere">Atmosphere</a></li>
+    <li><a href="#reviews">Reviews</a></li>
+    <li><a href="#visit">Hours</a></li>
+    <li><a href="#" class="nav-cta" id="navMenuBtn">Menu</a></li>
+  </ul>
+</nav>
+
+<!-- ══════════════ FULL-SCREEN MENU OVERLAY ══════════════ -->
+<div id="menuOverlay">
+  <div class="overlay-nav">
+    <div class="overlay-logo">Titto <span>Cafe</span> <span style="font-size:.8rem;opacity:.5;font-family:'DM Sans',sans-serif;font-style:normal"> — Full Menu</span></div>
+    <button class="close-btn" id="menuCloseBtn" aria-label="Close menu">✕</button>
+  </div>
+  <div class="overlay-body">
+    <!-- Sidebar categories -->
+    <aside class="cat-sidebar" id="catSidebar"></aside>
+    <!-- Items panel -->
+    <div class="items-panel" id="itemsPanel"></div>
+  </div>
+</div>
+
+<!-- ══════════════ FIND US MODAL ══════════════ -->
+<div id="findUsModal" role="dialog" aria-modal="true" aria-label="Find Titto Cafe">
+  <div class="modal-backdrop" id="modalBackdrop"></div>
+  <div class="modal-box">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title">Find Us</div>
+        <div class="modal-subtitle">📍 Indiranagar, Bengaluru</div>
+      </div>
+      <button class="close-btn" id="findUsClose" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body">
+      <!-- animated map placeholder -->
+      <div class="map-box">
+        <div class="map-ripple"></div>
+        <div class="map-ripple"></div>
+        <div class="map-ripple"></div>
+        <div class="map-pin-anim"><span>📍</span></div>
+        <div class="map-label">12 Indiranagar 100ft Road</div>
+      </div>
+      <!-- contact details -->
+      <div class="find-detail">
+        <div class="find-item">
+          <div class="find-icon">🏠</div>
+          <div><div class="find-lbl">Address</div><div class="find-val">12 Indiranagar 100ft Road,<br>Bengaluru, Karnataka 560038</div></div>
+        </div>
+        <div class="find-item">
+          <div class="find-icon">📞</div>
+          <div><div class="find-lbl">Phone</div><div class="find-val">+91 98765 43210</div></div>
+        </div>
+        <div class="find-item">
+          <div class="find-icon">✉️</div>
+          <div><div class="find-lbl">Email</div><div class="find-val">hello@tittocafe.in</div></div>
+        </div>
+        <div class="find-item">
+          <div class="find-icon">🚇</div>
+          <div><div class="find-lbl">Nearest Metro</div><div class="find-val">Indiranagar Metro Station<br>(5 min walk)</div></div>
+        </div>
+      </div>
+      <!-- hours -->
+      <div>
+        <div style="font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--caramel);margin-bottom:1rem">Opening Hours</div>
+        <div class="hours-mini">
+          <div class="h-row"><span class="h-day">Monday – Friday</span><span class="h-time">7:30 AM – 9:00 PM</span></div>
+          <div class="h-row"><span class="h-day">Saturday</span><span class="h-time">8:00 AM – 10:00 PM</span></div>
+          <div class="h-row"><span class="h-day">Sunday</span><span class="h-time">9:00 AM – 8:00 PM</span></div>
+        </div>
+        <div style="margin-top:1rem;font-size:.78rem;opacity:.45">Kitchen closes 30 min before closing time.</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <a href="https://maps.google.com" target="_blank" class="btn btn-ghost" style="font-size:.82rem;padding:.65rem 1.6rem">Open in Maps ↗</a>
+      <button class="btn btn-primary" style="font-size:.82rem;padding:.65rem 1.6rem" onclick="document.getElementById('findUsModal').classList.remove('open')">Got it!</button>
+    </div>
+  </div>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg">
+    <div class="ring"></div>
+    <div class="ring"></div>
+    <div class="ring"></div>
+  </div>
+  <div class="steam-wrap">
+    <div class="steam"></div>
+    <div class="steam"></div>
+    <div class="steam"></div>
+  </div>
+  <div class="hero-content">
+    <span class="cup-icon">☕</span>
+    <span class="hero-eyebrow">Est. 2019 · Bengaluru</span>
+    <h1 class="hero-title">Where every<br>cup tells a <em>story</em></h1>
+    <p class="hero-sub">Hand-crafted brews, warm corners, and flavors that linger long after the last sip.</p>
+    <div class="hero-actions">
+      <button class="btn btn-primary" id="heroMenuBtn">Explore Menu</button>
+      <button class="btn btn-ghost" id="heroFindBtn">Find Us</button>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <div class="scroll-line"></div>
+    Scroll
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-strip">
+  <div class="marquee-track">
+    <span>Pasta</span><span class="dot">✦</span>
+    <span>Momos</span><span class="dot">✦</span>
+    <span>Pizza</span><span class="dot">✦</span>
+    <span>Manchurian</span><span class="dot">✦</span>
+    <span>Desserts</span><span class="dot">✦</span>
+    <span>Cold Brew</span><span class="dot">✦</span>
+    <span>Espresso</span><span class="dot">✦</span>
+    <span>Live Music Fridays</span><span class="dot">✦</span>
+    <span>Pasta</span><span class="dot">✦</span>
+    <span>Momos</span><span class="dot">✦</span>
+    <span>Pizza</span><span class="dot">✦</span>
+    <span>Manchurian</span><span class="dot">✦</span>
+    <span>Desserts</span><span class="dot">✦</span>
+    <span>Cold Brew</span><span class="dot">✦</span>
+    <span>Espresso</span><span class="dot">✦</span>
+    <span>Live Music Fridays</span><span class="dot">✦</span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-visual reveal">
+    <div class="art-bg">☕</div>
+    <div class="about-blob"></div>
+    <div class="about-blob b2"></div>
+    <div class="about-badge">5★<small>Rating</small></div>
+  </div>
+  <div class="about-text reveal">
+    <span class="section-label">Our Story</span>
+    <h2 class="section-title">Born from a love of good food &amp; great company</h2>
+    <p>Titto Cafe started as a tiny corner spot in the heart of Bengaluru, with one grinder, two stools, and a deeply held belief that food and coffee should make you feel seen.</p>
+    <p>Today we roast single-origin beans, hand-roll our momos, toss fresh pasta daily, and serve each dish in a space designed to slow you down.</p>
+    <div class="about-stats">
+      <div><div class="stat-val">30+</div><div class="stat-lbl">Menu Items</div></div>
+      <div><div class="stat-val">5yr</div><div class="stat-lbl">Serving Joy</div></div>
+      <div><div class="stat-val">4.9</div><div class="stat-lbl">Avg Rating</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ATMOSPHERE -->
+<section id="atmosphere">
+  <span class="section-label">The Space</span>
+  <h2 class="section-title" style="max-width:500px;margin:0 auto;">A corner worth lingering in</h2>
+  <div class="atm-grid">
+    <div class="atm-cell reveal"><span>🪴</span><div class="atm-cell-label">Indoor Garden</div></div>
+    <div class="atm-cell reveal"><span>📚</span><div class="atm-cell-label">Book Nook</div></div>
+    <div class="atm-cell reveal"><span>🎵</span><div class="atm-cell-label">Live Music</div></div>
+    <div class="atm-cell reveal"><span>💻</span><div class="atm-cell-label">Work-Friendly</div></div>
+    <div class="atm-cell reveal"><span>🧁</span><div class="atm-cell-label">Fresh Bakes</div></div>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section id="reviews">
+  <span class="section-label">Kind Words</span>
+  <h2 class="section-title">What people say</h2>
+  <div class="reviews-track-wrap">
+    <div class="reviews-track" id="reviewsTrack"></div>
+  </div>
+</section>
+
+<!-- VISIT -->
+<section id="visit">
+  <div class="reveal">
+    <span class="section-label">Hours</span>
+    <h2 class="section-title">Come say hello</h2>
+    <div class="hours-table">
+      <div class="hours-row"><span class="hours-day">Monday – Friday</span><span class="hours-time">7:30 AM – 9:00 PM</span></div>
+      <div class="hours-row"><span class="hours-day">Saturday</span><span class="hours-time">8:00 AM – 10:00 PM</span></div>
+      <div class="hours-row"><span class="hours-day">Sunday</span><span class="hours-time">9:00 AM – 8:00 PM</span></div>
+    </div>
+  </div>
+  <div class="visit-right reveal">
+    <span class="section-label">Contact &amp; Location</span>
+    <h2 class="section-title" style="margin-bottom:2rem">Find us</h2>
+    <div class="contact-item">
+      <div class="contact-icon">📍</div>
+      <div><div class="contact-label">Address</div><div class="contact-val">12 Indiranagar 100ft Road,<br>Bengaluru, Karnataka 560038</div></div>
+    </div>
+    <div class="contact-item">
+      <div class="contact-icon">📞</div>
+      <div><div class="contact-label">Phone</div><div class="contact-val">+91 98765 43210</div></div>
+    </div>
+    <div class="contact-item">
+      <div class="contact-icon">✉️</div>
+      <div><div class="contact-label">Email</div><div class="contact-val">hello@tittocafe.in</div></div>
+    </div>
+    <button class="btn btn-primary" style="margin-top:1rem" id="visitFindBtn">Open Find Us</button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Titto <span>Cafe</span></div>
+  <div class="footer-copy">© 2026 Titto Cafe. All rights reserved.</div>
+  <div class="social-links">
+    <a href="#" title="Instagram">📸</a>
+    <a href="#" title="Facebook">📘</a>
+    <a href="#" title="Twitter">🐦</a>
+  </div>
+</footer>
+
+<script>
+/* ── Cursor ── */
+const cur = document.getElementById('cur');
+const curRing = document.getElementById('curRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+(function loop(){
+  rx+=(mx-rx)*.18; ry+=(my-ry)*.18;
+  cur.style.transform=`translate(${mx-5}px,${my-5}px)`;
+  curRing.style.transform=`translate(${rx-18}px,${ry-18}px)`;
+  requestAnimationFrame(loop);
+})();
+document.querySelectorAll('a,button').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{curRing.style.width='56px';curRing.style.height='56px';});
+  el.addEventListener('mouseleave',()=>{curRing.style.width='36px';curRing.style.height='36px';});
+});
+
+/* ── Nav scroll ── */
+const nav=document.getElementById('nav');
+window.addEventListener('scroll',()=>{nav.classList.toggle('scrolled',window.scrollY>60);});
+
+/* ══════════════════════════════════
+   MENU DATA
+══════════════════════════════════ */
+const categories = [
+  { id:'pasta',      label:'Pasta',      icon:'🍝' },
+  { id:'pizza',      label:'Pizza',      icon:'🍕' },
+  { id:'momos',      label:'Momos',      icon:'🥟' },
+  { id:'manchurian', label:'Manchurian', icon:'🥣' },
+  { id:'desserts',   label:'Desserts',   icon:'🍮' },
+  { id:'coffee',     label:'Coffee',     icon:'☕' },
+  { id:'cold',       label:'Cold Drinks',icon:'🧊' },
+  { id:'snacks',     label:'Snacks',     icon:'🍟' },
+];
+
+const menuItems = {
+  pasta: [
+    { name:'Aglio e Olio',       desc:'Spaghetti, garlic, olive oil, chilli flakes, parsley', price:'₹280', icon:'🍝' },
+    { name:'Arrabbiata',         desc:'Penne in spicy tomato-garlic sauce, fresh basil',       price:'₹270', icon:'🍝' },
+    { name:'Alfredo',            desc:'Fettuccine, cream, parmesan, black pepper',             price:'₹300', icon:'🍝' },
+    { name:'Pesto Fusilli',      desc:'Basil pesto, pine nuts, cherry tomatoes',               price:'₹310', icon:'🍝' },
+    { name:'Pink Sauce Pasta',   desc:'Blush tomato cream sauce, mushrooms',                   price:'₹290', icon:'🍝' },
+    { name:'Mac & Cheese',       desc:'Cavatappi, four-cheese blend, breadcrumb crust',        price:'₹260', icon:'🧀' },
+  ],
+  pizza: [
+    { name:'Margherita',         desc:'San Marzano tomato, fresh mozzarella, basil',           price:'₹320', icon:'🍕' },
+    { name:'BBQ Paneer',         desc:'Smoky BBQ base, paneer, red onion, bell pepper',        price:'₹360', icon:'🍕' },
+    { name:'Mushroom Truffle',   desc:'White sauce, wild mushrooms, truffle oil',              price:'₹400', icon:'🍕' },
+    { name:'Pepperoni Classic',  desc:'Tomato base, pepperoni, mozzarella',                    price:'₹380', icon:'🍕' },
+    { name:'Garden Veggie',      desc:'Zucchini, olives, capsicum, sun-dried tomato',          price:'₹340', icon:'🍕' },
+  ],
+  momos: [
+    { name:'Veg Steamed Momos',  desc:'Mixed veggie filling, ginger soy dipping sauce',        price:'₹160', icon:'🥟' },
+    { name:'Chicken Momos',      desc:'Minced chicken, scallions, sesame oil',                 price:'₹190', icon:'🥟' },
+    { name:'Paneer Tikka Momos', desc:'Spiced paneer, tandoori marinade, mint chutney',        price:'₹180', icon:'🥟' },
+    { name:'Fried Momos',        desc:'Crispy fried veg momos, schezwan dip',                  price:'₹180', icon:'🥟' },
+    { name:'Afghan Momos',       desc:'Meat-filled, served on spiced tomato gravy',            price:'₹220', icon:'🥟' },
+  ],
+  manchurian: [
+    { name:'Gobi Manchurian',    desc:'Crispy cauliflower, Indo-Chinese sauce, spring onion',  price:'₹200', icon:'🥣' },
+    { name:'Chicken Manchurian', desc:'Tender chicken, soy-ginger-garlic sauce',               price:'₹240', icon:'🥣' },
+    { name:'Veg Manchurian',     desc:'Mixed veggie balls, tangy manchurian gravy',            price:'₹190', icon:'🥣' },
+    { name:'Paneer Manchurian',  desc:'Soft paneer cubes in bold Indo-Chinese sauce',          price:'₹220', icon:'🥣' },
+  ],
+  desserts: [
+    { name:'Belgian Waffle',     desc:'Warm waffle, vanilla ice cream, chocolate drizzle',     price:'₹220', icon:'🧇' },
+    { name:'Tiramisu',           desc:'Espresso-soaked ladyfingers, mascarpone cream',         price:'₹240', icon:'🍮' },
+    { name:'Gulab Jamun Sundae', desc:'Warm gulab jamun, vanilla ice cream, rose syrup',       price:'₹180', icon:'🍨' },
+    { name:'Brownie Fudge',      desc:'Warm dark chocolate brownie, caramel sauce',            price:'₹200', icon:'🍫' },
+    { name:'Cheesecake Slice',   desc:'New York style, fresh berry compote',                   price:'₹230', icon:'🎂' },
+    { name:'Banana Split',       desc:'Three scoops, banana, nuts, whipped cream',             price:'₹210', icon:'🍌' },
+  ],
+  coffee: [
+    { name:'Signature Espresso', desc:'Double-shot pulled from Coorg single origin',           price:'₹180', icon:'☕' },
+    { name:'Titto Latte',        desc:'Velvety microfoam, house vanilla syrup',                price:'₹220', icon:'🥛' },
+    { name:'Pour Over',          desc:'Bright, clean, and intensely aromatic',                 price:'₹260', icon:'☕' },
+    { name:'Flat White',         desc:'Ristretto base, silky Aussie-style finish',             price:'₹210', icon:'☕' },
+    { name:'Cappuccino',         desc:'Equal espresso, steamed milk, microfoam dome',          price:'₹200', icon:'☕' },
+  ],
+  cold: [
+    { name:'Cold Brew',          desc:'18-hr steep, smooth and low-acid',                      price:'₹200', icon:'🧊' },
+    { name:'Iced Matcha Latte',  desc:'Ceremonial grade, oat milk, date syrup',                price:'₹240', icon:'🍵' },
+    { name:'Mango Fizz',         desc:'Alphonso mango, sparkling water, lime zest',            price:'₹180', icon:'🥭' },
+    { name:'Strawberry Cooler',  desc:'Fresh strawberry, lemonade, mint, soda',               price:'₹170', icon:'🍓' },
+  ],
+  snacks: [
+    { name:'Avocado Toast',      desc:'Sourdough, smashed avo, chilli flakes, egg',            price:'₹280', icon:'🥑' },
+    { name:'Loaded Fries',       desc:'Crispy fries, cheese sauce, jalapenos, sour cream',    price:'₹220', icon:'🍟' },
+    { name:'Veg Nachos',         desc:'Corn chips, salsa, guacamole, sour cream',              price:'₹240', icon:'🌽' },
+    { name:'Banana Bread',       desc:'Warm slice, walnut crumble, salted butter',             price:'₹160', icon:'🍌' },
+  ],
+};
+
+/* ── Build menu overlay ── */
+const catSidebar = document.getElementById('catSidebar');
+const itemsPanel = document.getElementById('itemsPanel');
+let activecat = 'pasta';
+
+function buildSidebar() {
+  catSidebar.innerHTML = categories.map(c=>`
+    <button class="cat-btn${c.id===activecat?' active':''}" data-cat="${c.id}">
+      <span class="cat-icon">${c.icon}</span>${c.label}
+    </button>`).join('');
+  catSidebar.querySelectorAll('.cat-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      activecat=btn.dataset.cat;
+      catSidebar.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      renderItems(activecat);
+    });
+  });
+}
+
+function renderItems(catId) {
+  const cat = categories.find(c=>c.id===catId);
+  const list = menuItems[catId]||[];
+  itemsPanel.innerHTML = `<div class="cat-heading">${cat.icon} ${cat.label}</div>
+    <div class="items-grid">
+      ${list.map((item,i)=>`
+        <div class="item-card" style="animation-delay:${i*60}ms">
+          <div class="item-emoji">${item.icon}</div>
+          <div class="item-info">
+            <div class="item-name">${item.name}</div>
+            <div class="item-desc">${item.desc}</div>
+            <div class="item-footer">
+              <span class="item-price">${item.price}</span>
+              <button class="add-btn" title="Add">+</button>
+            </div>
+          </div>
+        </div>`).join('')}
+    </div>`;
+}
+
+buildSidebar();
+renderItems(activecat);
+
+/* ── Open / close menu overlay ── */
+const menuOverlay = document.getElementById('menuOverlay');
+const menuCloseBtn = document.getElementById('menuCloseBtn');
+
+function openMenu() {
+  menuOverlay.classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeMenu() {
+  menuOverlay.classList.remove('open');
+  document.body.style.overflow='';
+}
+
+document.getElementById('heroMenuBtn').addEventListener('click', openMenu);
+document.getElementById('navMenuBtn').addEventListener('click', e=>{e.preventDefault();openMenu();});
+menuCloseBtn.addEventListener('click', closeMenu);
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeMenu(); closeFindUs(); } });
+
+/* ── Find Us modal ── */
+const findUsModal = document.getElementById('findUsModal');
+const modalBackdrop = document.getElementById('modalBackdrop');
+
+function openFindUs() { findUsModal.classList.add('open'); document.body.style.overflow='hidden'; }
+function closeFindUs() { findUsModal.classList.remove('open'); document.body.style.overflow=''; }
+
+document.getElementById('heroFindBtn').addEventListener('click', openFindUs);
+document.getElementById('visitFindBtn').addEventListener('click', openFindUs);
+document.getElementById('findUsClose').addEventListener('click', closeFindUs);
+modalBackdrop.addEventListener('click', closeFindUs);
+
+/* ── Reviews ── */
+const reviews = [
+  { text: "Best espresso I've had in Bengaluru, no exaggeration. The momos are absolutely magical too!", author: "Arjun M." },
+  { text: "The vibe, the music, the pasta — Titto Cafe is my go-to every single weekend.", author: "Priya S." },
+  { text: "Cold brew is smooth as silk and the gobi manchurian is genuinely perfect.", author: "Karan R." },
+  { text: "Finally a cafe that takes both food AND community seriously. Love this place.", author: "Nisha K." },
+  { text: "The book nook is my favourite spot. Oh, and the tiramisu? 10/10.", author: "Tanvi L." },
+  { text: "Incredible atmosphere, friendly staff, and a pizza that hits different.", author: "Rohan D." },
+];
+const track = document.getElementById('reviewsTrack');
+track.innerHTML = [...reviews,...reviews].map(r=>`
+  <div class="review-card">
+    <div class="stars">★★★★★</div>
+    <div class="review-text">${r.text}</div>
+    <div class="reviewer">— ${r.author}</div>
+  </div>`).join('');
+
+/* ── Scroll Reveal ── */
+const observer = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+},{threshold:.15});
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+</script>
+</body>
+</html>
